@@ -13,3 +13,15 @@
 </mt-button>
 {% parent %}
 {% endblock %}
+
+{% block sw_order_detail_content_tabs_extension %}
+{% parent %}
+<sw-tabs-item
+    v-if="ltcKomfortkasseShowTab"
+    class="ltc-komfortkasse-order-tab"
+    :route="ltcKomfortkasseTabRoute"
+    :title="$t('ltc-komfortkasse.tab.title')"
+>
+    {{ $t('ltc-komfortkasse.tab.title') }}
+</sw-tabs-item>
+{% endblock %}

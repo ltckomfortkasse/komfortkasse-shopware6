@@ -40,3 +40,6 @@
 
 # 1.7.7
 - card 'Payments in Komfortkasse': shows the current data of the order, also while the order is being edited, and reloads it when the Komfortkasse window opened by 'Create refund' is closed or when the user returns to the administration tab (Komfortkasse writes a new refund immediately)
+
+# 1.7.8
+- card 'Payments in Komfortkasse' moved from the tab 'General' into its own tab 'Komfortkasse' in the order detail of the administration (shown if Komfortkasse has transferred payment details)

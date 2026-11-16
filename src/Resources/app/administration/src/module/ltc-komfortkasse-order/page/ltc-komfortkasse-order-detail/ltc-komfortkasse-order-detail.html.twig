@@ -1,0 +1,7 @@
+<div class="ltc-komfortkasse-order-detail">
+    <sw-skeleton v-if="isLoading || !order" />
+    <ltc-komfortkasse-payment-infos
+        v-else
+        :order="order"
+    />
+</div>

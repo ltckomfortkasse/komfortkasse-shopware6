@@ -3,6 +3,9 @@
         "order": {
             "button": "Open in Komfortkasse"
         },
+        "tab": {
+            "title": "Komfortkasse"
+        },
         "paymentInfos": {
             "title": "Payments in Komfortkasse",
             "postingDate": "Booking date",
