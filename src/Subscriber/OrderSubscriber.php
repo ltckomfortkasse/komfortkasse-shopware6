@@ -144,7 +144,8 @@ class OrderSubscriber implements EventSubscriberInterface
             $query = http_build_query(array ('id' => $order->getId(),'url' => $urls, 'payment_method' => $paymentMethods));
             $ch = curl_init();
             curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-            curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
+            // no redirects: the target is fixed, a redirect would resend the POST body elsewhere
+            curl_setopt($ch, CURLOPT_FOLLOWLOCATION, false);
             curl_setopt($ch, CURLOPT_URL, 'https://ssl.komfortkasse.eu/api/shop/neworder.jsf');
             curl_setopt($ch, CURLOPT_POST, true);
             curl_setopt($ch, CURLOPT_NOSIGNAL, 1);

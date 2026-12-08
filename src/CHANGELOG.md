@@ -43,3 +43,4 @@
 
 # 1.7.8
 - card 'Payments in Komfortkasse' moved from the tab 'General' into its own tab 'Komfortkasse' in the order detail of the administration (shown if Komfortkasse has transferred payment details)
+- new-order notification to Komfortkasse no longer follows redirects
