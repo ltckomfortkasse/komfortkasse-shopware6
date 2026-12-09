@@ -44,3 +44,6 @@
 # 1.7.8
 - card 'Payments in Komfortkasse' moved from the tab 'General' into its own tab 'Komfortkasse' in the order detail of the administration (shown if Komfortkasse has transferred payment details)
 - new-order notification to Komfortkasse no longer follows redirects
+
+# 1.7.9
+- button 'Open in Komfortkasse': shown only for orders with a payment method that Komfortkasse processes for the shop, or with payment details from Komfortkasse (Komfortkasse writes its payment methods into the plugin configuration; until then the button is shown for all orders as before)

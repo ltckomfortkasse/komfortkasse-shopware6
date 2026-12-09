@@ -35,6 +35,9 @@ class RefundLinkController extends AbstractController
 
     private const CONFIG_SHOP_ID = 'LtcKomfortkasse6.config.refundLinkShopId';
 
+    /** Zahlungsarten, die Komfortkasse fuer den Shop verarbeitet; schreibt Komfortkasse, siehe isKomfortkasseOrder() */
+    private const CONFIG_PAYMENT_METHODS = 'LtcKomfortkasse6.config.paymentMethods';
+
     /** nur zum Testen gegen ein anderes Komfortkasse-System, siehe getBaseUrl() */
     private const CONFIG_BASE_URL = 'LtcKomfortkasse6.config.refundLinkBaseUrl';
 
@@ -104,9 +107,8 @@ class RefundLinkController extends AbstractController
 
 
     /**
-     * Link "In Komfortkasse oeffnen": {"url": "..."} oder {"url": null}, wenn das Plugin fuer den Verkaufskanal nicht aktiv ist.
-     * Gilt fuer alle Bestellungen, auch unbezahlte (das Zusatzfeld gibt es erst nach einem Status-Update): das Plugin weiss nicht, welche
-     * Zahlungsarten Komfortkasse verarbeitet. Kennt Komfortkasse die Bestellung nicht, bleibt die gefilterte Bestellliste leer.
+     * Link "In Komfortkasse oeffnen": {"url": "..."} oder {"url": null}, wenn das Plugin fuer den Verkaufskanal nicht aktiv ist oder die
+     * Bestellung nicht zu Komfortkasse gehoert (isKomfortkasseOrder). Kennt Komfortkasse die Bestellung nicht, bleibt die gefilterte Bestellliste leer.
      * Die Bestell-ID unterscheidet gleiche Nummern in mehreren Shops des Haendlers; Komfortkasse sucht zuerst danach, dann nach der Nummer.
      * Braucht kein Token: die Bestellung oeffnet sich erst nach der Anmeldung im Haendlerbereich und nur beim Haendler, dem sie gehoert.
      */
@@ -114,7 +116,8 @@ class RefundLinkController extends AbstractController
     public function orderLink(string $orderId, Context $context): JsonResponse
     {
         $order = Uuid::isValid($orderId) ? $this->loadOrder($orderId, $context) : null;
-        if ($order === null || empty($order->getOrderNumber()) || !$this->systemConfigService->get(self::CONFIG_ACTIVE, $order->getSalesChannelId()))
+        if ($order === null || empty($order->getOrderNumber()) || !$this->systemConfigService->get(self::CONFIG_ACTIVE, $order->getSalesChannelId()) ||
+            !$this->isKomfortkasseOrder($order))
             return new JsonResponse([ 'url' => null ]);
 
         $query = http_build_query([ 'redirect' => 'orders.jsf','orderNumber' => $order->getOrderNumber(),'orderId' => $order->getId() ]);
@@ -157,8 +160,46 @@ class RefundLinkController extends AbstractController
     private function loadOrder(string $orderId, Context $context): ?OrderEntity
     {
         $criteria = new Criteria([ $orderId ]);
-        $criteria->addAssociation('transactions');
+        $criteria->addAssociation('transactions.paymentMethod');
         return $this->orderRepo->search($criteria, $context)->getEntities()->first();
+
+    }
+
+
+    /**
+     * Ob die Bestellung zu Komfortkasse gehoert: Komfortkasse hat schon Zahlungsdetails geschrieben, oder eine Transaktion hat eine der
+     * Zahlungsarten, die Komfortkasse in die Konfiguration schreibt (Liste oder Text mit Komma, Semikolon oder Leerzeichen getrennt; je Eintrag
+     * die ID, die technische Kennung oder der technische Name der Zahlungsart). Unbezahlte Bestellungen haben das Zusatzfeld noch nicht.
+     * Fehlt die Liste (Komfortkasse hat sie noch nicht geschrieben) oder ist sie leer, gilt jede Bestellung, wie vor 1.7.9.
+     */
+    private function isKomfortkasseOrder(OrderEntity $order): bool
+    {
+        if ($this->hasKomfortkassePayment($order))
+            return true;
+
+        $configured = $this->systemConfigService->get(self::CONFIG_PAYMENT_METHODS, $order->getSalesChannelId());
+        if (is_string($configured))
+            $configured = preg_split('/[\s,;]+/', $configured, -1, PREG_SPLIT_NO_EMPTY);
+        $paymentMethods = array ();
+        foreach (is_array($configured) ? $configured : array () as $value) {
+            if (is_string($value) && trim($value) !== '')
+                $paymentMethods [] = strtolower(trim($value));
+        }
+        if (!$paymentMethods)
+            return true;
+
+        $transactions = $order->getTransactions();
+        if ($transactions === null)
+            return false;
+        foreach ($transactions as $t) {
+            $keys = array (strtolower($t->getPaymentMethodId()));
+            $paymentMethod = $t->getPaymentMethod();
+            if ($paymentMethod !== null)
+                array_push($keys, strtolower((string) $paymentMethod->getFormattedHandlerIdentifier()), strtolower((string) $paymentMethod->getTechnicalName()));
+            if (array_intersect($keys, $paymentMethods))
+                return true;
+        }
+        return false;
 
     }
 

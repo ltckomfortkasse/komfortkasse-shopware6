@@ -4,8 +4,8 @@ const CUSTOM_FIELD = 'komfortkasse';
 const TAB_ROUTE = 'ltc.komfortkasse.order.detail';
 
 /**
- * Schaltflaeche "In Komfortkasse oeffnen": oeffnet die Bestellung im Haendlerbereich in einem neuen Fenster (mit Anmeldung). Sichtbar bei
- * allen Bestellungen, wenn das Plugin fuer den Verkaufskanal aktiv ist.
+ * Schaltflaeche "In Komfortkasse oeffnen": oeffnet die Bestellung im Haendlerbereich in einem neuen Fenster (mit Anmeldung). Sichtbar, wenn
+ * die Admin-API einen Link liefert (Plugin fuer den Verkaufskanal aktiv, Bestellung gehoert zu Komfortkasse; siehe RefundLinkController).
  *
  * Reiter "Komfortkasse" mit der Karte "Zahlungen in Komfortkasse": sichtbar, wenn Komfortkasse beim Laden der Bestellung schon Zahlungsdetails
  * geschrieben hatte (wie die Karte). Bis Shopware 6.7 als sw-tabs-item im Template, ab 6.8 (mt-tabs) ueber orderDetailTabs.
